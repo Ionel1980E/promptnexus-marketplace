@@ -56,6 +56,38 @@ class PromptModel {
     );
   }
 
+  // Factory constructor for Firestore data
+  factory PromptModel.fromFirestore(Map<String, dynamic> data, String docId) {
+    return PromptModel(
+      id: data['id'] as String? ?? docId,
+      title: data['Titolo'] as String? ?? data['title'] as String? ?? 'Untitled',
+      description: data['Descrizione'] as String? ?? data['description'] as String? ?? '',
+      fullContent: data['prompt_text'] as String? ?? '',
+      price: (data['Prezzo'] as num?)?.toDouble() ?? (data['price'] as num?)?.toDouble() ?? 9.99,
+      category: data['Categoria'] as String? ?? data['category'] as String? ?? 'General',
+      tags: List<String>.from((data['Tag'] as List?)?.map((e) => e.toString()) ?? []),
+      features: List<String>.from((data['use_cases'] as List?)?.map((e) => e.toString()) ?? []),
+      previewText: _extractPreview(data['prompt_text'] as String? ?? ''),
+      rating: 4.8, // Default rating
+      reviewsCount: 0,
+      salesCount: 0,
+      imageUrl: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800',
+      createdAt: (data['created_at'] as dynamic) != null 
+          ? DateTime.parse(data['created_at'].toString())
+          : DateTime.now(),
+      isFeatured: false,
+      isFree: false,
+    );
+  }
+
+  // Extract preview text (first 200 characters)
+  static String _extractPreview(String fullText) {
+    if (fullText.isEmpty) return 'No preview available';
+    return fullText.length > 200 
+        ? '${fullText.substring(0, 200)}...' 
+        : fullText;
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
